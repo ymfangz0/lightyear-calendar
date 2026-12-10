@@ -1,0 +1,33 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 构建产物（PyInstaller / Inno Setup）
+build/
+dist/
+dist_installer/
+# 注：桌面日历.spec 与 build/app.ico 为打包所需源文件，予以保留
+
+# 用户数据 / 本地数据库
+*.db
+*.db-journal
+calendar.db
+
+# 编辑器与系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 日志与临时文件
+*.log
+*.tmp
