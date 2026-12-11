@@ -110,7 +110,7 @@ HTML = r"""<!DOCTYPE html>
     </div>
   </div>
   <div class="badges">
-    <span class="badge">版本 1.6.6</span>
+    <span class="badge">版本 1.6.7</span>
     <span class="badge">Windows 10 / 11 · x64</span>
     <span class="badge">Python + PySide6</span>
     <span class="badge">MIT 许可证</span>
@@ -136,10 +136,10 @@ HTML = r"""<!DOCTYPE html>
 <h2 id="install">一、安装与运行</h2>
 <div class="card">
   <h3>方式 A：安装包（推荐）</h3>
-  <p>双击 <code>光年日历-安装程序-1.6.6.exe</code> 完成安装。安装程序为当前用户安装，无需管理员权限，自动创建开始菜单快捷方式并附带卸载程序。</p>
+  <p>双击 <code>光年日历-安装程序-1.6.7.exe</code> 完成安装。安装程序为当前用户安装，无需管理员权限，自动创建开始菜单快捷方式并附带卸载程序。</p>
   <p>安装向导的「附加任务」中可勾选「开机自动启动」，登录后自动运行；该项默认不勾选。以后重新安装时取消勾选即可关闭自启，卸载程序也会自动清理启动项。</p>
   <h3>方式 B：绿色版（免安装）</h3>
-  <p>解压 <code>光年日历-绿色版-1.6.6.zip</code>，进入解压后的目录，双击 <code>光年日历.exe</code> 运行。</p>
+  <p>解压 <code>光年日历-绿色版-1.6.7.zip</code>，进入解压后的目录，双击 <code>光年日历.exe</code> 运行。</p>
   <div class="note warn">⚠️ 绿色版必须整个目录一起复制：<code>光年日历.exe</code> 与 <code>_internal</code> 文件夹缺一不可，单独拷贝 exe 无法启动。</p>
   <h3>方式 C：源码运行（开发者）</h3>
   <p>需 Python 3.10+，在项目根目录执行：</p>
@@ -195,17 +195,13 @@ HTML = r"""<!DOCTYPE html>
 </div>
 <figure>
   <img src="__IMG_ALMANAC__" alt="黄历面板">
-  <figcaption>图 4　黄历面板 · 宜忌、干支、冲煞、五行与二十四节气</figcaption>
+  <figcaption>图 4　黄历面板 · 宜忌、干支、冲煞、五行</figcaption>
 </figure>
 
 <h3>二十四节气</h3>
 <div class="card">
-  <ul>
-    <li><b>格子标注</b>：节气当天，日历格子以绿色显示节气名（优先于农历），如「大雪」「冬至」。</li>
-    <li><b>节气列表</b>：黄历页底部列出当年完整 24 个节气及公历日期，当前所处节气以高亮显示。</li>
-    <li><b>点击跳转</b>：点击任一节气即跳转到对应日期，方便查看当日记事与详情。</li>
-  </ul>
-  <div class="note">节气依据太阳黄经精确计算（含具体日期），同样由 lunar-python 离线得出，可离线使用。</div>
+  <p><b>仅在节气当天显示</b>：当日历日期恰逢二十四节气之一时，对应日期格子以绿色显示节气名称（如「大雪」「冬至」），优先于农历显示；非节气日期不显示任何节气名称。</p>
+  <div class="note">节气依据太阳黄经精确计算（含具体日期），由 lunar-python 离线得出，可离线使用。</div>
 </div>
 
 <h2 id="weather">五、天气</h2>
@@ -273,7 +269,7 @@ HTML = r"""<!DOCTYPE html>
 <details><summary>Q：开源许可证是什么？</summary><p>A：MIT License，详见项目根目录的 LICENSE 文件。第三方依赖（PySide6、lunar-python、lunardate）各自遵循其原始许可证。</p></details>
 
 <footer>
-  光年日历 · 使用说明 · 版本 1.6.6<br>
+  光年日历 · 使用说明 · 版本 1.6.7<br>
   本文档为单文件 HTML，截图已内嵌，可离线查看。
 </footer>
 

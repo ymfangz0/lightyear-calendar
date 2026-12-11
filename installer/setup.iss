@@ -3,7 +3,7 @@
 ; 安装范围：当前用户（免管理员权限），安装到 %LOCALAPPDATA%\Programs\光年日历
 
 #define AppName "光年日历"
-#define AppVersion "1.6.6"
+#define AppVersion "1.6.7"
 #define AppPublisher "光年日历"
 #define AppExeName "光年日历.exe"
 
