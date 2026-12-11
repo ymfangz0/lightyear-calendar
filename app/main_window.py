@@ -277,7 +277,7 @@ class MainWindow(QMainWindow):
         self._search_kw = ""
         self._fired: set[str] = set()
 
-        self.setWindowTitle("桌面日历")
+        self.setWindowTitle("光年日历")
         self.setWindowIcon(icons.app_icon())
         self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
         # 背景半透明、文字不透明：不使用 setWindowOpacity（它会让文字一起变淡）
@@ -567,6 +567,7 @@ class MainWindow(QMainWindow):
         self.almanac_panel = AlmanacPanel(
             cell_toggle=self._set_almanac_cell, initial=self._almanac_cell
         )
+        self.almanac_panel.termClicked.connect(self.on_cell_clicked)
         # 黄历置顶：面板打开即默认显示，并跟随当前选中日期
         self.side_tabs.addTab(self.almanac_panel, "黄历")
         self.side_tabs.addTab(page_events, "当日记事")
@@ -669,6 +670,7 @@ class MainWindow(QMainWindow):
                 mark=mark,
                 mark_color=mark_colors.get(mark, "#6B7280"),
                 ganzhi=almanac.cell_text(d) if self._almanac_cell else "",
+                jieqi=almanac.jieqi_of(d),
                 almanac_tip=almanac.tooltip_text(d),
             )
         self.lbl_month.setText(f"{self.view_year}年{self.view_month}月")

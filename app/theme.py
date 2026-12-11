@@ -18,6 +18,7 @@ LIGHT = {
     "accent_text": "#FFFFFF",
     "danger": "#E5484D",
     "weekend": "#D9534F",
+    "jieqi": "#0E9384",
     "shadow": "#00000010",
 }
 
@@ -36,6 +37,7 @@ DARK = {
     "accent_text": "#FFFFFF",
     "danger": "#F97066",
     "weekend": "#F38B84",
+    "jieqi": "#4FD1C5",
     "shadow": "#00000030",
 }
 
@@ -271,6 +273,33 @@ QLabel#AlmanacDetail {
     font-size: 10pt;
     color: $sub;
     line-height: 150%;
+}
+QLabel#TermSectionTitle {
+    font-size: 10pt;
+    font-weight: 600;
+    color: $sub;
+    padding-top: 4px;
+    border-top: 1px solid $border;
+}
+QPushButton#TermChip {
+    background: $surface_alt;
+    border: 1px solid $border;
+    border-radius: 8px;
+    color: $text;
+    font-size: 9pt;
+    padding: 5px 2px;
+    text-align: center;
+}
+QPushButton#TermChip:hover { border: 1px solid $jieqi; }
+QPushButton#TermChipCurrent {
+    background: $accent_soft;
+    border: 1px solid $jieqi;
+    border-radius: 8px;
+    color: $jieqi;
+    font-size: 9pt;
+    font-weight: 600;
+    padding: 5px 2px;
+    text-align: center;
 }
 
 QMessageBox { background: $surface; }

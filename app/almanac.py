@@ -16,6 +16,7 @@ except ImportError:  # 依赖缺失时优雅降级，不影响日历主体功能
 
 
 _CACHE: dict[str, dict[str, Any]] = {}
+_YEAR_JIEQI_CACHE: dict[int, tuple[tuple[str, str], ...]] = {}
 _LOCK = threading.Lock()
 
 
@@ -64,6 +65,46 @@ def get(date: dt.date) -> dict[str, Any] | None:
 def clear_cache() -> None:
     with _LOCK:
         _CACHE.clear()
+        _YEAR_JIEQI_CACHE.clear()
+
+
+def year_jieqi(year: int) -> tuple[tuple[str, str], ...]:
+    """返回指定年份的二十四节气 ((日期 ISO, 名称), ...)，按日期升序。
+
+    节气表以锚点日前后各约半年为范围，取当年 1 月 1 日与次年 1 月 1 日
+    两张表合并去重，确保覆盖当年小寒到冬至的全部 24 项。按年份缓存。
+    """
+    if Solar is None:
+        return ()
+    with _LOCK:
+        if year in _YEAR_JIEQI_CACHE:
+            return _YEAR_JIEQI_CACHE[year]
+    found: dict[str, str] = {}
+    for anchor in ((year, 1, 1), (year + 1, 1, 1)):
+        try:
+            table = Solar.fromYmd(*anchor).getLunar().getJieQiTable()
+        except Exception:  # noqa: BLE001
+            continue
+        for name, solar in table.items():
+            # lunar-python 的节气表混有英文别名（DA_XUE 等），仅保留中文名
+            if not any("\u4e00" <= ch <= "\u9fff" for ch in name):
+                continue
+            try:
+                d = dt.date(solar.getYear(), solar.getMonth(), solar.getDay())
+            except Exception:  # noqa: BLE001
+                continue
+            if d.year == year:
+                found[d.isoformat()] = str(name)
+    rows = tuple(sorted(found.items()))
+    with _LOCK:
+        _YEAR_JIEQI_CACHE[year] = rows
+    return rows
+
+
+def jieqi_of(date: dt.date) -> str:
+    """取指定日期的节气名；非节气日返回空串。"""
+    info = get(date)
+    return str(info.get("jieqi", "")) if info else ""
 
 
 def cell_text(date: dt.date) -> str:
