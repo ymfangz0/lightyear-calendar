@@ -51,10 +51,14 @@ def main() -> None:
     dark = "深色" in sys.argv
     alpha = 100
     tag = ""
+    preview_date: dt.date | None = None
     for a in sys.argv[1:]:
         if a.isdigit():
             alpha = int(a)
             tag = f"_a{alpha}"
+        elif a.startswith("--date="):
+            preview_date = dt.date.fromisoformat(a.split("=", 1)[1])
+            tag += f"_d{preview_date:%m%d}"
     app = QApplication.instance() or QApplication([])
     app.setStyle("Fusion")
     font = QFont("Microsoft YaHei UI", 10)
@@ -89,6 +93,8 @@ def main() -> None:
     w.show()
     # show 之后再刷一次，确保 QScrollArea 在可见状态下完成布局计算
     w.refresh_all()
+    if preview_date is not None:
+        w.on_cell_clicked(preview_date)
     for _ in range(5):
         app.processEvents()
 
@@ -97,8 +103,9 @@ def main() -> None:
     w.grab().save(out)
 
     # 选中一个有记事的日期并展开右侧面板，再拍一张
-    w.selected = dt.date.today()
-    w._side_date = dt.date.today()
+    focus = preview_date or dt.date.today()
+    w.selected = focus
+    w._side_date = focus
     w._set_side_visible(True)
     w.refresh_all()
     app.processEvents()
