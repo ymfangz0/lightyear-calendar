@@ -89,6 +89,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 
 安装程序与可执行文件的图标均为「光年日历」星空光束 Logo；程序名称、开始菜单与桌面快捷方式统一显示为「光年日历」。
 
+安装向导的「附加任务」提供「开机自动启动」选项（默认不勾选），勾选后写入当前用户的 Windows 启动项；重装时取消勾选即可关闭自启，卸载时自动移除。
+
 ## 数据位置
 
 - 数据库：`%APPDATA%\光年日历\桌面日历\calendar.db`
