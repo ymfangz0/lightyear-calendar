@@ -53,6 +53,7 @@ class DayCell(QWidget):
         mark: str = "",
         mark_color: str = "#6B7280",
         ganzhi: str = "",
+        jieqi: str = "",
         almanac_tip: str = "",
     ) -> None:
         self._date = date
@@ -68,9 +69,12 @@ class DayCell(QWidget):
         self._mark = mark
         self._mark_color = mark_color
         self._ganzhi = ganzhi
+        self._jieqi = jieqi
         tip = f"{date:%Y-%m-%d}  "
         if self._festival:
             tip += f"{self._festival} · "
+        if jieqi:
+            tip += f"节气 {jieqi} · "
         tip += lunar
         if mark:
             tip += f"  ·  [{mark}]"
@@ -193,11 +197,16 @@ class DayCell(QWidget):
         p.setPen(QPen(color))
         p.drawText(num_rect, Qt.AlignCenter, str(self._date.day) if self._date else "")
 
-        # 农历 / 节日：节日优先，用强调色加粗显示
+        # 农历 / 节气 / 节日：节气优先（绿色加粗），其次节日，最后农历
         f2 = QFont(self.font())
         f2.setPointSizeF(8.0)
         lun_rect = QRectF(r.left() + 8, r.top() + 7 + num_h + 1, r.width() - 16, 16)
-        if self._festival:
+        if self._jieqi:
+            f2.setBold(True)
+            p.setFont(f2)
+            p.setPen(QPen(QColor(c["jieqi"] if self._in_month else c["faint"])))
+            p.drawText(lun_rect, Qt.AlignLeft | Qt.AlignVCenter, self._jieqi)
+        elif self._festival:
             f2.setBold(True)
             p.setFont(f2)
             p.setPen(QPen(QColor(c["accent"] if self._in_month else c["faint"])))
