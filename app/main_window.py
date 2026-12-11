@@ -567,7 +567,6 @@ class MainWindow(QMainWindow):
         self.almanac_panel = AlmanacPanel(
             cell_toggle=self._set_almanac_cell, initial=self._almanac_cell
         )
-        self.almanac_panel.termClicked.connect(self.on_cell_clicked)
         # 黄历置顶：面板打开即默认显示，并跟随当前选中日期
         self.side_tabs.addTab(self.almanac_panel, "黄历")
         self.side_tabs.addTab(page_events, "当日记事")
