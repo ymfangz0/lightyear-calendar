@@ -13,7 +13,7 @@ Write-Host "[1/4] 生成图标..." -ForegroundColor Cyan
 
 Write-Host "[2/4] PyInstaller 打包..." -ForegroundColor Cyan
 & $py -m PyInstaller --noconfirm --clean --windowed --onedir `
-    --name "桌面日历" `
+    --name "光年日历" `
     --icon "build\app.ico" `
     --exclude-module tkinter `
     --exclude-module unittest `
@@ -21,8 +21,8 @@ Write-Host "[2/4] PyInstaller 打包..." -ForegroundColor Cyan
     --collect-submodules lunar_python `
     "main.py"
 
-if (-not (Test-Path "dist\桌面日历\桌面日历.exe")) { throw "打包失败：未生成 exe" }
-Write-Host "      exe: dist\桌面日历\桌面日历.exe" -ForegroundColor Green
+if (-not (Test-Path "dist\光年日历\光年日历.exe")) { throw "打包失败：未生成 exe" }
+Write-Host "      exe: dist\光年日历\光年日历.exe" -ForegroundColor Green
 
 Write-Host "[3/4] 查找 Inno Setup 编译器..." -ForegroundColor Cyan
 $iscc = @(
