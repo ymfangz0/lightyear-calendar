@@ -83,29 +83,18 @@ def main() -> None:
     w._on_weather_updated({"name": "北京", "temp": 26, "code": 0, "text": "晴",
                            "high": 29, "low": 18})
 
-    # 放到模拟桌面的容器里，便于直观查看半透明效果（背景透出 vs 文字清晰）
-    from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QVBoxLayout, QWidget
-
-    w.setWindowFlags(Qt.Widget)
-    desk = QWidget()
-    desk.setObjectName("Desktop")
-    desk.setFixedSize(1320, 830)
-    # 注意：必须用类型选择器限定，否则无选择器的规则会覆盖所有后代控件的背景
-    desk.setStyleSheet(
-        "QWidget#Desktop { background: qlineargradient(x1:0, y1:0, x2:1, y2:1,"
-        " stop:0 #1E3A5F, stop:0.5 #3D5A80, stop:1 #7A4E6B); }"
-    )
-    lay = QVBoxLayout(desk)
-    lay.setContentsMargins(20, 20, 20, 20)
-    lay.addWidget(w)
+    # 以独立顶层窗口渲染：嵌入容器会导致 QScrollArea 内容在 grab 时错位，
+    # 直接 show 顶层窗口可保证黄历面板等滚动区域正确合成。
     w.resize(1280, 790)
-    desk.show()
-    app.processEvents()
+    w.show()
+    # show 之后再刷一次，确保 QScrollArea 在可见状态下完成布局计算
+    w.refresh_all()
+    for _ in range(5):
+        app.processEvents()
 
     out = os.path.join(ROOT, "build", f"preview{('_dark' if dark else '')}{tag}.png")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    desk.grab().save(out)
+    w.grab().save(out)
 
     # 选中一个有记事的日期并展开右侧面板，再拍一张
     w.selected = dt.date.today()
@@ -114,15 +103,16 @@ def main() -> None:
     w.refresh_all()
     app.processEvents()
     out2 = os.path.join(ROOT, "build", f"preview_selected{'_dark' if dark else ''}{tag}.png")
-    desk.grab().save(out2)
+    w.grab().save(out2)
 
     # 黄历页签预览：开启格子干支，切到黄历页（索引 0）并展开面板
     w._set_almanac_cell(True)
     w.side_tabs.setCurrentIndex(0)
     w.refresh_all()
+    w.almanac_panel.verticalScrollBar().setValue(0)
     app.processEvents()
     out3 = os.path.join(ROOT, "build", f"preview_almanac{'_dark' if dark else ''}{tag}.png")
-    desk.grab().save(out3)
+    w.grab().save(out3)
     print("saved:", out, os.path.getsize(out), "|", out2, os.path.getsize(out2),
           "|", out3, os.path.getsize(out3))
     database.close()
