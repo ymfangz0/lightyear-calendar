@@ -110,7 +110,7 @@ HTML = r"""<!DOCTYPE html>
     </div>
   </div>
   <div class="badges">
-    <span class="badge">版本 1.6.5</span>
+    <span class="badge">版本 1.6.6</span>
     <span class="badge">Windows 10 / 11 · x64</span>
     <span class="badge">Python + PySide6</span>
     <span class="badge">MIT 许可证</span>
@@ -136,9 +136,10 @@ HTML = r"""<!DOCTYPE html>
 <h2 id="install">一、安装与运行</h2>
 <div class="card">
   <h3>方式 A：安装包（推荐）</h3>
-  <p>双击 <code>光年日历-安装程序-1.6.5.exe</code> 完成安装。 installer 为当前用户安装，无需管理员权限，自动创建开始菜单快捷方式并附带卸载程序。</p>
+  <p>双击 <code>光年日历-安装程序-1.6.6.exe</code> 完成安装。安装程序为当前用户安装，无需管理员权限，自动创建开始菜单快捷方式并附带卸载程序。</p>
+  <p>安装向导的「附加任务」中可勾选「开机自动启动」，登录后自动运行；该项默认不勾选。以后重新安装时取消勾选即可关闭自启，卸载程序也会自动清理启动项。</p>
   <h3>方式 B：绿色版（免安装）</h3>
-  <p>解压 <code>光年日历-绿色版-1.6.5.zip</code>，进入解压后的目录，双击 <code>光年日历.exe</code> 运行。</p>
+  <p>解压 <code>光年日历-绿色版-1.6.6.zip</code>，进入解压后的目录，双击 <code>光年日历.exe</code> 运行。</p>
   <div class="note warn">⚠️ 绿色版必须整个目录一起复制：<code>光年日历.exe</code> 与 <code>_internal</code> 文件夹缺一不可，单独拷贝 exe 无法启动。</p>
   <h3>方式 C：源码运行（开发者）</h3>
   <p>需 Python 3.10+，在项目根目录执行：</p>
@@ -267,11 +268,12 @@ HTML = r"""<!DOCTYPE html>
 <details><summary>Q：天气不显示怎么办？</summary><p>A：天气依赖联网。网络不通或接口不可达时，天气胶囊会自动隐藏，属于预期行为；联网后 30 分钟内自动恢复，也可点击托盘菜单的显示天气立即刷新。</p></details>
 <details><summary>Q：换电脑后如何迁移记事？</summary><p>A：复制 <code>%APPDATA%\光年日历\桌面日历\calendar.db</code> 到新电脑同一路径即可（先关闭程序）。若使用绿色版，需连同目录整体复制。</p></details>
 <details><summary>Q：升级后原有数据会丢吗？</summary><p>A：不会。程序在启动时自动检测旧版本数据位置，并把设置与数据库迁移到新路径，迁移幂等且只在新位置为空时执行。</p></details>
+<details><summary>Q：如何开启或关闭开机自动启动？</summary><p>A：安装包在「附加任务」中提供「开机自动启动」选项，默认不勾选。需要开启时重新安装并勾选；需要关闭时重新安装并取消勾选即可。绿色版不写入系统启动项。</p></details>
 <details><summary>Q：支持哪些 Windows 版本？</summary><p>A：安装包要求 Windows 10 及以上、x64 架构。源码模式在 Python 3.10+ 环境下运行。</p></details>
 <details><summary>Q：开源许可证是什么？</summary><p>A：MIT License，详见项目根目录的 LICENSE 文件。第三方依赖（PySide6、lunar-python、lunardate）各自遵循其原始许可证。</p></details>
 
 <footer>
-  光年日历 · 使用说明 · 版本 1.6.5<br>
+  光年日历 · 使用说明 · 版本 1.6.6<br>
   本文档为单文件 HTML，截图已内嵌，可离线查看。
 </footer>
 
