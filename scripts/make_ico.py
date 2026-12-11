@@ -1,4 +1,4 @@
-"""生成 build/app.ico：用 Qt 离屏渲染多尺寸 PNG，再按 ICO 规范打包（无需 Pillow）。
+"""生成 build/app.ico：用「光年日历」星空光束 logo 生成多尺寸 ICO（无需 Pillow）。
 
 用法：.venv\\Scripts\\python.exe scripts\\make_ico.py
 """
