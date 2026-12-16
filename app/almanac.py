@@ -16,6 +16,7 @@ except ImportError:  # 依赖缺失时优雅降级，不影响日历主体功能
 
 
 _CACHE: dict[str, dict[str, Any]] = {}
+_MONTH_JIEQI_CACHE: dict[tuple[int, int], tuple[tuple[int, str], ...]] = {}
 _LOCK = threading.Lock()
 
 
@@ -64,6 +65,41 @@ def get(date: dt.date) -> dict[str, Any] | None:
 def clear_cache() -> None:
     with _LOCK:
         _CACHE.clear()
+        _MONTH_JIEQI_CACHE.clear()
+
+
+def month_jieqi(year: int, month: int) -> tuple[tuple[int, str], ...]:
+    """返回指定年月的节气 ((公历日, 名称), ...)，按日升序。
+
+    取自 lunar-python 当年节气表（以当年 1 月 1 日为锚点即可覆盖全年），
+    仅保留中文名并按日过滤到目标月份。结果按 (year, month) 缓存。
+    """
+    if Solar is None:
+        return ()
+    key = (year, month)
+    with _LOCK:
+        if key in _MONTH_JIEQI_CACHE:
+            return _MONTH_JIEQI_CACHE[key]
+    found: dict[int, str] = {}
+    # 双锚点：lunar-python 同一节气在不同锚点下表键可能为中文名或英文别名，
+    # 两张表仅保留中文名后合并即可互补，覆盖全年 24 节气。
+    for anchor in ((year, 1, 1), (year + 1, 1, 1)):
+        try:
+            table = Solar.fromYmd(*anchor).getLunar().getJieQiTable()
+        except Exception:  # noqa: BLE001
+            continue
+        for name, solar in (table or {}).items():
+            if not any("\u4e00" <= ch <= "\u9fff" for ch in str(name)):
+                continue
+            try:
+                if int(solar.getYear()) == year and int(solar.getMonth()) == month:
+                    found[int(solar.getDay())] = str(name)
+            except Exception:  # noqa: BLE001
+                continue
+    rows = tuple(sorted(found.items()))
+    with _LOCK:
+        _MONTH_JIEQI_CACHE[key] = rows
+    return rows
 
 
 def jieqi_of(date: dt.date) -> str:

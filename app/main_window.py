@@ -1025,6 +1025,8 @@ class MainWindow(QMainWindow):
         self._sync_weather_visibility()
         if self._weather_on:
             self._refresh_weather()
+        else:
+            self.almanac_panel.set_weather(None)
 
     def _choose_city(self) -> None:
         dialog = WeatherCityDialog(self, self.weather_service, self._weather_city())
@@ -1049,11 +1051,14 @@ class MainWindow(QMainWindow):
         self._render_weather(data)
         self._weather_ready = True
         self._sync_weather_visibility()
+        # 同步到黄历面板台历底图的叠加信息
+        self.almanac_panel.set_weather(dict(data))
 
     def _on_weather_failed(self, _msg: str) -> None:
         # 网络不通：不显示整体天气预报，待下次自动刷新成功后再出现
         self._weather_ready = False
         self._sync_weather_visibility()
+        self.almanac_panel.set_weather(None)
 
     def _render_weather(self, data: dict) -> None:
         temp = data.get("temp")
