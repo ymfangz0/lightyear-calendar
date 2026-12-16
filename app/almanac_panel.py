@@ -1,9 +1,10 @@
-"""黄历面板：侧栏第一个页签，展示选中日期的完整黄历详情。"""
+"""黄历面板：侧栏第一个页签，展示选中日期的完整黄历详情与月度台历底图。"""
 from __future__ import annotations
 
 import datetime as dt
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
@@ -15,22 +16,51 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from . import almanac, theme
+from . import almanac, monthly_image, theme
 from .lunar import lunar_full, weekday_cn
+
+
+class _KeepRatioLabel(QLabel):
+    """按控件可用空间等比缩放底图（保持 3:4，不拉伸变形）。"""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._source: QPixmap | None = None
+        self.setMinimumHeight(240)
+
+    def set_source(self, pix: QPixmap | None) -> None:
+        self._source = pix
+        self._rescale()
+
+    def _rescale(self) -> None:
+        if self._source is None or self._source.isNull():
+            self.clear()
+            return
+        w = max(1, self.width() - 4)
+        h = max(1, self.height() - 4)
+        scaled = self._source.scaled(w, h, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        super().setPixmap(scaled)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._rescale()
 
 
 class AlmanacPanel(QScrollArea):
     """只读黄历详情；由主窗口在选中日期变化时调用 set_date()。"""
 
     def __init__(self, parent: QWidget | None = None,
-                 cell_toggle=None, initial: bool = False) -> None:
+                 cell_toggle=None, initial: bool = False,
+                 monthly_store: monthly_image.MonthlyImageStore | None = None) -> None:
         super().__init__(parent)
         self._cell_toggle = cell_toggle
+        self._monthly = monthly_store
         self.setWidgetResizable(True)
         self.setFrameShape(QFrame.NoFrame)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         self._date: dt.date | None = None
+        self._month_shown: int | None = None
         inner = QWidget()
         inner.setObjectName("AlmanacInner")
         self.setWidget(inner)
@@ -87,6 +117,25 @@ class AlmanacPanel(QScrollArea):
         self.lbl_detail.setObjectName("AlmanacDetail")
         self.lbl_detail.setWordWrap(True)
         v.addWidget(self.lbl_detail)
+
+        # 月度台历底图：显示当月模板；无图 / 未启用时整块隐藏
+        self.monthly_frame = QFrame()
+        self.monthly_frame.setObjectName("MonthlyFrame")
+        mf = QVBoxLayout(self.monthly_frame)
+        mf.setContentsMargins(0, 8, 0, 0)
+        mf.setSpacing(4)
+        self.lbl_month_caption = QLabel()
+        self.lbl_month_caption.setObjectName("MonthlyCaption")
+        self.lbl_month_caption.setAlignment(Qt.AlignCenter)
+        mf.addWidget(self.lbl_month_caption)
+        self.lbl_monthly = _KeepRatioLabel()
+        self.lbl_monthly.setObjectName("MonthlyImage")
+        self.lbl_monthly.setAlignment(Qt.AlignCenter)
+        self.lbl_monthly.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        mf.addWidget(self.lbl_monthly, 1)
+        self.monthly_frame.hide()
+        v.addWidget(self.monthly_frame, 1)
+
         v.addStretch(1)
 
     # ------------------------------------------------------------------ 交互
@@ -96,6 +145,7 @@ class AlmanacPanel(QScrollArea):
 
     def set_date(self, date: dt.date) -> None:
         self._date = date
+        self._update_monthly(date)
         info = almanac.get(date)
         self.lbl_title.setText(
             f"{date.year}年{date.month}月{date.day}日　{weekday_cn(date)}"
@@ -120,11 +170,37 @@ class AlmanacPanel(QScrollArea):
             self.body_ji.setText("—")
             self.lbl_detail.setText("（黄历数据不可用，请确认已安装 lunar-python）")
 
+    def set_monthly_store(self, store: monthly_image.MonthlyImageStore | None) -> None:
+        """设置/更换底图仓库后立即刷新；传 None 隐藏底图区域。"""
+        self._monthly = store
+        self._month_shown = None
+        if self._date is not None:
+            self._update_monthly(self._date)
+
+    def _update_monthly(self, date: dt.date) -> None:
+        """按月切换底图；同月内翻日期不重复加载/缩放，避免不必要的开销。"""
+        if self._monthly is None or self._month_shown == date.month:
+            return
+        self._month_shown = date.month
+        pix: QPixmap | None = self._monthly.pixmap_for(date.month)
+        if pix is None or pix.isNull():
+            self.monthly_frame.hide()
+            return
+        self.lbl_monthly.set_source(pix)
+        self.lbl_month_caption.setText(f"{date.year} 年 {date.month} 月")
+        self.monthly_frame.show()
+
+    def refresh_monthly(self) -> None:
+        """模板目录内容变化后强制重取当前月份底图。"""
+        self._month_shown = None
+        if self._date is not None:
+            self._update_monthly(self._date)
+
     def refresh(self) -> None:
         if self._date is not None:
             self.set_date(self._date)
 
     def apply_theme(self) -> None:
         for w in (self.lbl_title, self.lbl_sub, self.lbl_detail,
-                  self.body_yi, self.body_ji):
+                  self.body_yi, self.body_ji, self.lbl_month_caption):
             w.update()

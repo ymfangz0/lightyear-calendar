@@ -39,9 +39,10 @@ from PySide6.QtWidgets import (
     QSizeGrip,
 )
 
-from . import APP_NAME, ORG_NAME, almanac, icons, theme
+from . import APP_NAME, ORG_NAME, almanac, icons, monthly_image, theme
 from .almanac_panel import AlmanacPanel
 from .db import CATEGORY_COLORS, Database
+from .monthly_dialog import MonthlyTemplateDialog
 from .daycell import DayCell
 from .event_dialog import EventDialog
 from .lunar import festival_label, lunar_full, lunar_label, weekday_cn
@@ -271,6 +272,13 @@ class MainWindow(QMainWindow):
         self._weather_ready = False
         # 格子内干支：默认关闭，用户可在「黄历」页签开启
         self._almanac_cell = bool(self.settings.value("ui/almanac_cell", False, type=bool))
+        # 月度台历底图：目录可被用户自定义；启动时扫描一次建立月份映射
+        saved_dir = self.settings.value("monthly/dir", "", type=str)
+        if not saved_dir:
+            # 仅使用默认目录时做首次内置底图播种；用户自定义目录不写入
+            monthly_image.seed_bundled_templates()
+        self.monthly_store = monthly_image.MonthlyImageStore(saved_dir or None)
+        self.monthly_store.scan()
         self.weather_service = WeatherService(self)
         self._tray_hinted = False
         self._really_quit = False
@@ -565,7 +573,8 @@ class MainWindow(QMainWindow):
 
         self.todo_panel = TodoPanel(self.db)
         self.almanac_panel = AlmanacPanel(
-            cell_toggle=self._set_almanac_cell, initial=self._almanac_cell
+            cell_toggle=self._set_almanac_cell, initial=self._almanac_cell,
+            monthly_store=self.monthly_store,
         )
         # 黄历置顶：面板打开即默认显示，并跟随当前选中日期
         self.side_tabs.addTab(self.almanac_panel, "黄历")
@@ -597,11 +606,14 @@ class MainWindow(QMainWindow):
         act_weather.setCheckable(True)
         act_weather.setChecked(self._weather_on)
         act_weather.triggered.connect(self._set_weather_enabled)
+        act_monthly = QAction("月度台历模板", self)
+        act_monthly.triggered.connect(self._show_monthly_dialog)
         act_quit = QAction("退出", self)
         act_quit.triggered.connect(self._quit)
         menu.addAction(act_show)
         menu.addAction(act_new)
         menu.addAction(act_weather)
+        menu.addAction(act_monthly)
         menu.addSeparator()
         menu.addAction(act_quit)
         self.tray.setContextMenu(menu)
@@ -1098,6 +1110,18 @@ class MainWindow(QMainWindow):
         act.setDefaultWidget(self._opacity_widget())
         menu.addAction(act)
         menu.exec(self.btn_alpha.mapToGlobal(self.btn_alpha.rect().bottomLeft()))
+
+    def _show_monthly_dialog(self) -> None:
+        self._show_window()
+        dlg = MonthlyTemplateDialog(self.monthly_store, self)
+        dlg.on_changed = self._on_monthly_dir_changed
+        dlg.exec()
+
+    def _on_monthly_dir_changed(self, path: str) -> None:
+        """模板目录/内容变化：持久化目录，重新加载当前月底图。"""
+        self.settings.setValue("monthly/dir", path)
+        self.monthly_store.scan()
+        self.almanac_panel.refresh_monthly()
 
     def _on_search_text(self, _text: str) -> None:
         self.search_timer.start()

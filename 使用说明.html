@@ -80,7 +80,7 @@
     </div>
   </div>
   <div class="badges">
-    <span class="badge">版本 1.6.7</span>
+    <span class="badge">版本 1.6.8</span>
     <span class="badge">Windows 10 / 11 · x64</span>
     <span class="badge">Python + PySide6</span>
     <span class="badge">MIT 许可证</span>
@@ -106,10 +106,10 @@
 <h2 id="install">一、安装与运行</h2>
 <div class="card">
   <h3>方式 A：安装包（推荐）</h3>
-  <p>双击 <code>光年日历-安装程序-1.6.7.exe</code> 完成安装。安装程序为当前用户安装，无需管理员权限，自动创建开始菜单快捷方式并附带卸载程序。</p>
+  <p>双击 <code>光年日历-安装程序-1.6.8.exe</code> 完成安装。安装程序为当前用户安装，无需管理员权限，自动创建开始菜单快捷方式并附带卸载程序。</p>
   <p>安装向导的「附加任务」中可勾选「开机自动启动」，登录后自动运行；该项默认不勾选。以后重新安装时取消勾选即可关闭自启，卸载程序也会自动清理启动项。</p>
   <h3>方式 B：绿色版（免安装）</h3>
-  <p>解压 <code>光年日历-绿色版-1.6.7.zip</code>，进入解压后的目录，双击 <code>光年日历.exe</code> 运行。</p>
+  <p>解压 <code>光年日历-绿色版-1.6.8.zip</code>，进入解压后的目录，双击 <code>光年日历.exe</code> 运行。</p>
   <div class="note warn">⚠️ 绿色版必须整个目录一起复制：<code>光年日历.exe</code> 与 <code>_internal</code> 文件夹缺一不可，单独拷贝 exe 无法启动。</p>
   <h3>方式 C：源码运行（开发者）</h3>
   <p>需 Python 3.10+，在项目根目录执行：</p>
@@ -172,6 +172,18 @@
 <div class="card">
   <p><b>仅在节气当天显示</b>：当日历日期恰逢二十四节气之一时，对应日期格子以绿色显示节气名称（如「大雪」「冬至」），优先于农历显示；非节气日期不显示任何节气名称。</p>
   <div class="note">节气依据太阳黄经精确计算（含具体日期），由 lunar-python 离线得出，可离线使用。</div>
+</div>
+
+<h3>月度台历底图</h3>
+<div class="card">
+  <p>黄历页底部按当前月份显示一张古典山水底图（内置 12 张，每月一景），与上方黄历信息叠加呈现。</p>
+  <ul>
+    <li><b>月份对应</b>：由文件名中的数字决定（<code>01.png</code>–<code>12.png</code>，也支持 <code>month_03.png</code>、<code>2026_12_雪景.png</code>），与摆放顺序、创建时间无关，从根本上避免错位。</li>
+    <li><b>容错</b>：缺失月份显示占位提示，重名取修改时间最新者，非法命名忽略，目录为空则自动隐藏该区域，均不影响程序使用。</li>
+    <li><b>性能</b>：图片统一按 720×960 等比加载，仅缓存当月及相邻月，内存占用低。</li>
+    <li><b>自定义</b>：托盘菜单 →「月度台历模板」打开 12 宫格自检，可更换目录、查看每月装载状态。默认目录 <code>%APPDATA%\光年日历\桌面日历\monthly\</code>。</li>
+  </ul>
+  <div class="note">内置底图为 AI 生成，已保留 AIGC 元数据；如需公开分发请保留该标识，并遵守相关生成内容标识规定。</div>
 </div>
 
 <h2 id="weather">五、天气</h2>
@@ -239,7 +251,7 @@
 <details><summary>Q：开源许可证是什么？</summary><p>A：MIT License，详见项目根目录的 LICENSE 文件。第三方依赖（PySide6、lunar-python、lunardate）各自遵循其原始许可证。</p></details>
 
 <footer>
-  光年日历 · 使用说明 · 版本 1.6.7<br>
+  光年日历 · 使用说明 · 版本 1.6.8<br>
   本文档为单文件 HTML，截图已内嵌，可离线查看。
 </footer>
 

@@ -61,6 +61,9 @@ def main() -> None:
             tag += f"_d{preview_date:%m%d}"
     app = QApplication.instance() or QApplication([])
     app.setStyle("Fusion")
+    # 与真实程序一致：设置组织/应用名，使月度底图默认目录解析到用户数据目录
+    app.setOrganizationName(ORG_NAME)
+    app.setApplicationName("桌面日历")
     font = QFont("Microsoft YaHei UI", 10)
     app.setFont(font)
     theme.apply(app, dark=dark)

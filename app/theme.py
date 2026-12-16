@@ -274,6 +274,35 @@ QLabel#AlmanacDetail {
     color: $sub;
     line-height: 150%;
 }
+QFrame#MonthlyFrame {
+    border: 1px solid $border;
+    border-radius: 12px;
+    background: $surface_alt;
+    min-height: 360px;
+}
+QLabel#MonthlyCaption {
+    font-size: 9pt;
+    color: $sub;
+    padding-top: 6px;
+}
+QLabel#MonthlyImage {
+    border-radius: 10px;
+    padding: 2px;
+}
+QFrame#MonthlyCard {
+    border: 1px solid $border;
+    border-radius: 10px;
+    background: $surface_alt;
+}
+QLabel#MonthlyCardTitle {
+    font-size: 10pt;
+    font-weight: 600;
+    color: $accent;
+}
+QLabel#MonthlyCardStatus {
+    font-size: 8pt;
+    color: $sub;
+}
 QMessageBox { background: $surface; }
 QCalendarWidget QWidget { alternate-background-color: $surface_alt; }
 """

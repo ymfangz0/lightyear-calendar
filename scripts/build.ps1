@@ -19,6 +19,7 @@ Write-Host "[2/4] PyInstaller 打包..." -ForegroundColor Cyan
     --exclude-module unittest `
     --exclude-module pydoc `
     --collect-submodules lunar_python `
+    --add-data "resources\monthly;monthly" `
     "main.py"
 
 if (-not (Test-Path "dist\光年日历\光年日历.exe")) { throw "打包失败：未生成 exe" }

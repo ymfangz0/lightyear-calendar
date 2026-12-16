@@ -9,7 +9,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('resources/monthly', 'monthly')],
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
