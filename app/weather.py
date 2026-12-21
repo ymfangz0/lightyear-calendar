@@ -101,7 +101,7 @@ class WeatherService(QObject):
         query = urlencode({
             "latitude": lat,
             "longitude": lon,
-            "current": "temperature_2m,weather_code",
+            "current": "temperature_2m,relative_humidity_2m,weather_code",
             "daily": "temperature_2m_max,temperature_2m_min",
             "timezone": "Asia/Shanghai",
             "forecast_days": 1,
@@ -177,6 +177,7 @@ class WeatherService(QObject):
         result["name"] = result.pop("city", "")
         result.update({
             "temp": current.get("temperature_2m"),
+            "humidity": current.get("relative_humidity_2m"),
             "code": code,
             "text": describe(code)[1],
             "high": highs[0],

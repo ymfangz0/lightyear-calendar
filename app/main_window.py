@@ -5,8 +5,8 @@ import csv
 import datetime as dt
 import random
 
-from PySide6.QtCore import QEvent, QSettings, QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QShortcut
+from PySide6.QtCore import QEvent, QPoint, QSettings, QSize, Qt, QTimer
+from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QAbstractItemView,
@@ -36,7 +36,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
     QWidgetAction,
-    QSizeGrip,
 )
 
 from . import APP_NAME, ORG_NAME, almanac, icons, monthly_image, theme
@@ -53,6 +52,70 @@ from .weather import CITIES, DEFAULT_CITY, WeatherService, describe
 from .weather_chip import WeatherChip
 
 WEEK_HEADS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+
+class _ResizeHandle(QWidget):
+    """无边框半透明窗口右下角的缩放手柄。
+
+    Windows 下 startSystemResize() 依赖非客户区消息（WM_NCLBUTTONDOWN），
+    对 FramelessWindowHint + WA_TranslucentBackground 窗口无效。
+    这里改为手动拖拽：按下时记录全局坐标与窗口尺寸，移动时按位移直接
+    resize，并用 grabMouse() 保证鼠标移出手柄后仍持续接收事件。
+    """
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(26, 26)
+        self.setCursor(Qt.SizeFDiagCursor)
+        self.setAttribute(Qt.WA_NoSystemBackground, True)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setToolTip("拖动调整窗口大小")
+        self._dragging = False
+        self._origin = QPoint()
+        self._start_size = QSize()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        # 右下角三道斜纹：低调的可拖拽提示，深浅主题下均可见
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        pen = QPen(QColor(150, 148, 142, 170))
+        pen.setWidthF(1.3)
+        p.setPen(pen)
+        w, h = self.width(), self.height()
+        for i in range(3):
+            inset = 5 + i * 5
+            p.drawLine(w - inset - 9, h - 3, w - 3, h - inset - 9)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        win = self.window()
+        if event.button() == Qt.LeftButton and win is not None and not win.isMaximized():
+            self._dragging = True
+            self._origin = event.globalPosition().toPoint()
+            self._start_size = QSize(win.width(), win.height())
+            self.grabMouse()
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:  # noqa: N802
+        if not self._dragging:
+            super().mouseMoveEvent(event)
+            return
+        win = self.window()
+        if win is not None:
+            delta = event.globalPosition().toPoint() - self._origin
+            new_w = max(win.minimumWidth(), self._start_size.width() + delta.x())
+            new_h = max(win.minimumHeight(), self._start_size.height() + delta.y())
+            win.resize(new_w, new_h)
+        event.accept()
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        if self._dragging:
+            self._dragging = False
+            self.releaseMouse()
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
 
 
 class MarkManagerDialog(QDialog):
@@ -290,7 +353,18 @@ class MainWindow(QMainWindow):
         self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
         # 背景半透明、文字不透明：不使用 setWindowOpacity（它会让文字一起变淡）
         self.setAttribute(Qt.WA_TranslucentBackground, True)
-        self.resize(1280, 790)
+        # 默认尺寸贴合内容：宽度 1280，高度取内容适配值 825px——此时标题栏、
+        # 黄历详情与台历卡片均完整显示，卡片下方不留大面积空白；小屏幕上
+        # clamp 到可用高度。窗口定位到屏幕顶部水平居中。
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            avail = screen.availableGeometry()
+            win_w = 1280
+            win_h = min(825, max(640, avail.height()))
+            self.resize(win_w, win_h)
+            self.move(avail.left() + max(0, (avail.width() - win_w) // 2), avail.top())
+        else:
+            self.resize(1280, 825)
         self.setMinimumSize(960, 640)
 
         # 面板开合：首次运行默认展开，之后沿用用户上次选择
@@ -337,7 +411,7 @@ class MainWindow(QMainWindow):
         bottom = QHBoxLayout()
         bottom.setContentsMargins(0, 0, 0, 0)
         bottom.addStretch(1)
-        bottom.addWidget(QSizeGrip(central))
+        bottom.addWidget(_ResizeHandle(central))
         outer.addLayout(bottom)
 
     def _build_titlebar(self) -> QWidget:

@@ -86,13 +86,15 @@ def main() -> None:
     # 默认主题可能已是深色；截图按参数强制指定，但不写入用户设置
     w.set_theme(dark, persist=False)
     w._set_opacity(alpha)
-    # 预览不请求网络：注入一组示例天气数据，便于检查标题栏布局
-    w._on_weather_updated({"name": "北京", "temp": 26, "code": 0, "text": "晴",
-                           "high": 29, "low": 18})
+    # 预览不请求网络：注入一组示例天气数据，便于检查标题栏与台历排版
+    # 采用冬季样例，与附图「北京 阴 -5.5℃ / 湿度 43%」一致
+    w._on_weather_updated({"name": "北京", "temp": -5.5, "code": 3, "text": "阴",
+                           "high": 0.7, "low": -9.1, "humidity": 43})
 
     # 以独立顶层窗口渲染：嵌入容器会导致 QScrollArea 内容在 grab 时错位，
     # 直接 show 顶层窗口可保证黄历面板等滚动区域正确合成。
-    w.resize(1280, 790)
+    # 复用主窗口的默认尺寸（宽度为 1280、高度贴合屏幕可用工作区），
+    # 不再强制 resize，保证预览反映真实的默认打开效果。
     w.show()
     # show 之后再刷一次，确保 QScrollArea 在可见状态下完成布局计算
     w.refresh_all()

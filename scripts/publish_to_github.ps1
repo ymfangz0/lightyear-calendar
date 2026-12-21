@@ -1,13 +1,13 @@
 ﻿<#
 .SYNOPSIS
-    将「光年日历」项目发布到 GitHub（创建仓库 + 首次提交 + 推送）。
+    将「光年日历」项目发布或更新到 GitHub（创建仓库 + 提交 + 推送）。
 
 .DESCRIPTION
     你在提示时输入自己的 GitHub 个人访问令牌（PAT），脚本完成：
       1. 校验 PAT 并读取账号信息（自动配置为无隐私邮箱）
       2. 若仓库不存在则创建（公开），已存在则跳过
       3. 在项目根目录初始化 git（若尚未初始化）
-      4. 设置提交身份、暂存全部文件、创建初始提交
+      4. 设置提交身份、暂存全部文件、创建发布提交（提交信息自动读取版本号）
       5. 推送到 main 分支
       6. 推送后立即把 remote URL 还原为不含令牌的地址
 
@@ -130,9 +130,18 @@ try {
 
     $staged = git diff --cached --name-only
     if ($staged) {
-        git commit -m "初始提交：光年日历 1.6.4 源码与文档" | Out-Null
+        $version = "1.7.6"
+        $initFile = Join-Path $root "app\__init__.py"
+        if (Test-Path $initFile) {
+            $line = Get-Content $initFile -Encoding UTF8 |
+                Where-Object { $_ -match '__version__\s*=\s*"([^"]+)"' } |
+                Select-Object -First 1
+            if ($line -and $Matches[1]) { $version = $Matches[1] }
+        }
+        $commitMessage = "发布：光年日历 $version 源码与文档"
+        git commit -m $commitMessage | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "git commit 失败" }
-        Write-Host "已创建初始提交"
+        Write-Host "已创建发布提交：$commitMessage"
     } else {
         Write-Host "没有待提交的变更（可能已提交过）" -ForegroundColor Yellow
     }

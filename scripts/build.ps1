@@ -12,6 +12,13 @@ Write-Host "[1/4] 生成图标..." -ForegroundColor Cyan
 & $py "scripts\make_ico.py"
 
 Write-Host "[2/4] PyInstaller 打包..." -ForegroundColor Cyan
+# 关键：--onedir + --noconfirm 在输出目录已存在时不会刷新内嵌的 PYZ 字节码，
+# 会导致旧代码被打进新安装包。构建前彻底删除旧产物，强制全新生成。
+foreach ($stale in @("dist\光年日历", "build\光年日历", "光年日历.spec")) {
+    if (Test-Path $stale) { Remove-Item -Recurse -Force $stale }
+}
+$pycache = Join-Path $env:LOCALAPPDATA "pyinstaller"
+if (Test-Path $pycache) { Remove-Item -Recurse -Force $pycache }
 & $py -m PyInstaller --noconfirm --clean --windowed --onedir `
     --name "光年日历" `
     --icon "build\app.ico" `

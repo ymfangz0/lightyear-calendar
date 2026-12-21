@@ -280,11 +280,6 @@ QFrame#MonthlyFrame {
     background: $surface_alt;
     min-height: 360px;
 }
-QLabel#MonthlyCaption {
-    font-size: 9pt;
-    color: $sub;
-    padding-top: 6px;
-}
 QLabel#MonthlyImage {
     border-radius: 10px;
     padding: 2px;
